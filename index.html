@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim Your Prize</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful prize reveal, a gift with a prank inside
+   IDEA: a scratch-off prize ticket that flips to the real prize
+   PICTURE: a big wrapped gift with an orange starburst, then a pass ticket
+   COLOUR and TYPE: warm orange field, near-black ink, white ticket; Outfit
+   LAYOUT: one centred card, one screen, stacks naturally on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e07a52,#2a1a14);--card:light-dark(#fff,#1d1512);--ink:light-dark(#1f1714,#f6ece6);--soft:light-dark(#6b5a52,#c9b5aa);--acc:#c4532b;--acc2:#f2a07b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;display:grid;place-items:center;padding:24px 16px;overflow-x:clip}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:800}
+p{margin:0 0 18px;color:var(--soft)}
+.card{background:var(--card);width:min(460px,100%);border-radius:28px;padding:32px 28px 28px;text-align:center;box-shadow:0 24px 60px rgba(60,20,5,.35)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;border:0;border-radius:16px;background:var(--acc);color:#fff;font:600 18px Outfit,sans-serif;text-decoration:none;cursor:pointer;margin-top:10px}
+.btn:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--acc)}
+.hidden{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.gift{width:180px;height:180px;margin:0 auto 18px;display:block}
+.wiggle{animation:wig 2.4s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-3deg)}}
+</style>
+<main class="card" id="step1">
+  <svg class="gift wiggle" viewBox="0 0 200 200" aria-hidden="true">
+    <g fill="#c4532b"><path id="ray" d="M100 6 L106 40 L94 40Z"/>
+      <use href="#ray" transform="rotate(45 100 100)"/><use href="#ray" transform="rotate(90 100 100)"/><use href="#ray" transform="rotate(135 100 100)"/>
+      <use href="#ray" transform="rotate(180 100 100)"/><use href="#ray" transform="rotate(225 100 100)"/><use href="#ray" transform="rotate(270 100 100)"/><use href="#ray" transform="rotate(315 100 100)"/></g>
+    <ellipse cx="100" cy="168" rx="58" ry="8" fill="#000" opacity=".12"/>
+    <rect x="48" y="88" width="104" height="78" rx="8" fill="#e07a52"/>
+    <rect x="48" y="88" width="104" height="10" fill="#c4532b"/>
+    <rect x="40" y="70" width="120" height="26" rx="6" fill="#f2a07b"/>
+    <rect x="92" y="70" width="16" height="96" fill="#fff"/>
+    <path d="M100 70 C80 40 58 52 74 66 C82 72 96 71 100 70 C104 71 118 72 126 66 C142 52 120 40 100 70Z" fill="#fff" stroke="#c4532b" stroke-width="3"/>
+  </svg>
+  <h1>You won a prize</h1>
+  <p>A free week of Claude Pro is waiting for you. Tap below to claim it.</p>
+  <button class="btn" id="claim" type="button">Claim my Claude Pro pass</button>
+</main>
+
+<style>
+.ticket{position:relative;border:2px dashed var(--acc);border-radius:18px;padding:20px 16px;margin:6px 0 8px;background:light-dark(#fff4ee,#2a1a14)}
+.ticket b{display:block;font-size:26px;color:var(--acc)}
+.small{font-size:14px;margin:14px 0 0}
+#copied{font-size:14px;height:20px;margin:6px 0 0;color:var(--acc)}
+.pop{animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+<style>
+#vidwrap{width:min(720px,100%);aspect-ratio:16/9;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(60,20,5,.35);background:#000}
+#vidwrap iframe,#vidwrap #player{width:100%;height:100%;border:0;display:block}
+#stage{display:grid;gap:18px;justify-items:center;width:100%}
+</style>
+<div id="stage" class="hidden"><div id="vidwrap"></div><p id="hint" style="color:#fff;margin:0;font-weight:600">Your prize unlocks when the video ends. No skipping.</p></div>
+<main class="card hidden" id="step2">
+  <h1>You just got Rickrolled</h1>
+  <p>Okay, okay. You really did win. Here is the real prize:</p>
+  <div class="ticket">
+    <b>7 days of Claude Pro</b>
+    <span>free, including Claude Code, Cowork and Claude Design</span>
+  </div>
+  <a class="btn" id="real" href="#" target="_blank" rel="noopener">Get my real pass</a>
+  <button class="btn ghost" id="copy" type="button">Copy pass link</button>
+  <p id="copied" aria-live="polite"></p>
+  <p class="small">Passes are first come, first served, so redeem yours soon.</p>
+  </main>
+
+<script>
+{
+  const PASS = "https://claude.ai/referral/REPLACE_ME";
+  const ready = !PASS.includes("REPLACE_ME");
+  const s1 = document.getElementById('step1'), s2 = document.getElementById('step2');
+  const real = document.getElementById('real'), copied = document.getElementById('copied');
+  if (ready) real.href = PASS; else { real.removeAttribute('href'); real.textContent = 'Pass link coming soon'; }
+  const stage = document.getElementById('stage'), vid = document.getElementById('vidwrap');
+  let shown = false;
+  const showPass = () => { if (shown) return; shown = true; hint.classList.add('hidden'); stage.appendChild(s2); s2.classList.remove('hidden'); s2.classList.add('pop'); s2.scrollIntoView({behavior:'smooth'}); };
+  const hint = document.getElementById('hint');
+  document.getElementById('claim').addEventListener('click', () => {
+    s1.classList.add('hidden'); stage.classList.remove('hidden');
+    vid.innerHTML = '<div id="player"></div>';
+    const go = () => new YT.Player('player', { videoId: 'dQw4w9WgXcQ', playerVars: { autoplay: 1, playsinline: 1, rel: 0, origin: location.origin },
+      events: { onReady: e => e.target.playVideo(), onStateChange: e => { if (e.data === 0) showPass(); } } });
+    if (window.YT && YT.Player) go(); else { window.onYouTubeIframeAPIReady = go; const t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(t); }
+    setTimeout(showPass, 225000); /* backup in case the player cannot report the end */
+  });
+  document.getElementById('copy').addEventListener('click', async () => {
+    if (!ready) { copied.textContent = 'The pass link is not set yet.'; return; }
+    try { await navigator.clipboard.writeText(PASS); copied.textContent = 'Copied!'; }
+    catch(e) { copied.textContent = PASS; }
+  });}
+</script>
+</body>
+</html>
