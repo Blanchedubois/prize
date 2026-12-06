@@ -60,7 +60,10 @@ p{margin:0 0 18px;color:var(--soft)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
 <style>
-#vidwrap{width:min(720px,100%);aspect-ratio:16/9;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(60,20,5,.35);background:#000}
+#vidwrap{position:relative;width:min(720px,100%);aspect-ratio:16/9;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(60,20,5,.35);background:#000}
+.shield{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;font-size:20px;user-select:none}
+.shield.paused{background:rgba(0,0,0,.45);cursor:pointer}.shield.paused::after{content:'Tap to play'}
+#bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--acc2);transition:width .4s linear}
 #vidwrap iframe,#vidwrap #player{width:100%;height:100%;border:0;display:block}
 #stage{display:grid;gap:18px;justify-items:center;width:100%}
 </style>
@@ -91,11 +94,34 @@ p{margin:0 0 18px;color:var(--soft)}
   const hint = document.getElementById('hint');
   document.getElementById('claim').addEventListener('click', () => {
     s1.classList.add('hidden'); stage.classList.remove('hidden');
-    vid.innerHTML = '<div id="player"></div>';
-    const go = () => new YT.Player('player', { videoId: 'dQw4w9WgXcQ', playerVars: { autoplay: 1, playsinline: 1, rel: 0, origin: location.origin },
-      events: { onReady: e => e.target.playVideo(), onStateChange: e => { if (e.data === 0) showPass(); } } });
+    vid.innerHTML = '<div id="player"></div><div class="shield" id="shield"><div id="bar"></div></div>';
+    const shield = document.getElementById('shield'), bar = document.getElementById('bar'), baseHint = hint.textContent;
+    const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    /* No skipping: controls hidden, keyboard off, clicks shielded, and a watchdog that
+       snaps any time jump back to the furthest point actually watched. */
+    let player, dur = 0, far = 0;
+    const watch = () => {
+      if (!player || !player.getCurrentTime) return;
+      if (!dur) dur = player.getDuration() || 0;
+      const t = player.getCurrentTime();
+      if (t - far > 2) { player.seekTo(far, true); return; }
+      if (t > far) far = t;
+      if (dur) { bar.style.width = (far / dur * 100) + '%'; hint.textContent = baseHint + ' ' + fmt(dur - far) + ' to go.'; }
+    };
+    const finished = () => dur > 0 && far >= dur - 3;
+    const go = () => { player = new YT.Player('player', { videoId: 'dQw4w9WgXcQ',
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, origin: location.origin },
+      events: {
+        onReady: e => { e.target.playVideo(); setInterval(watch, 400); },
+        onStateChange: e => {
+          shield.classList.toggle('paused', e.data !== 1 && e.data !== 3);
+          if (e.data === 0) { if (!dur) dur = player.getDuration() || 0; if (finished() || !dur) showPass(); else { player.seekTo(far, true); player.playVideo(); } }
+        },
+        onError: showPass
+      } }); };
+    shield.addEventListener('click', () => { if (player && player.playVideo) player.playVideo(); });
     if (window.YT && YT.Player) go(); else { window.onYouTubeIframeAPIReady = go; const t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(t); }
-    setTimeout(showPass, 225000); /* backup in case the player cannot report the end */
+    setTimeout(() => { if (!dur) showPass(); }, 30000); /* backup: player never loaded (blocked or offline) */
   });
   document.getElementById('copy').addEventListener('click', async () => {
     if (!ready) { copied.textContent = 'The pass link is not set yet.'; return; }
